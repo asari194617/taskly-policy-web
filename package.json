@@ -38,7 +38,7 @@
     "@types/react-dom": "19.3.0",
     "@vitest/coverage-v8": "5.1.1",
     "autoprefixer": "10.6.2",
-    "cf": "1.0.0-rc.1",
+    "cf": "1.0.0-rc.6",
     "postcss": "8.5.33",
     "tailwindcss": "3.4.19",
     "typescript": "7.0.2",
