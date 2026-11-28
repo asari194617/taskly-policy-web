@@ -33,7 +33,7 @@
     "@digital-go-jp/tailwind-theme-plugin": "2.0.0",
     "@playwright/test": "1.65.1",
     "@types/markdown-it": "14.1.2",
-    "@types/node": "22.19.9",
+    "@types/node": "26.6.10",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "@vitest/coverage-v8": "5.1.1",
