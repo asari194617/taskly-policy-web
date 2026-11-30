@@ -1,7 +1,10 @@
-/* biome-ignore lint/suspicious/noUnknownAtRules: Tailwind v3 expands this PostCSS directive. */
-@tailwind components;
-/* biome-ignore lint/suspicious/noUnknownAtRules: Tailwind v3 expands this PostCSS directive. */
-@tailwind utilities;
+/* Import the theme and utilities without Preflight to retain the site's base styles. */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" source(none);
+@import "@digital-go-jp/tailwind-theme-plugin/v4";
+
+@source ".";
+@source "../components";
 
 :root {
   color-scheme: light;
@@ -273,7 +276,7 @@ button {
 .document-actions a {
   color: var(--accent);
   background: var(--surface);
-  border-color: var(--line);
+  border: 0;
   text-decoration: none;
 }
 .document-actions a:hover {
