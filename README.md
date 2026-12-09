@@ -6,7 +6,7 @@ Taskly の各サービスに関する利用規約・プライバシーポリシ�
 - 静的配信: Next.js の共通画面を R2 に置き、Worker が URL を解決します。規約本文と版一覧は R2 の別データとして公開します。
 - UI: デジタル庁デザインシステムの[公式トークンとReactコードスニペット](docs/design-system.md)
 - 各文書の改定履歴から、前の版との差分を表示できます。表示テーマは端末の設定に従います。
-- 開発: Node.js 26.13.1、`npm ci`、`npm run dev`
+- 開発: Node.js 26.15.0、`npm ci`、`npm run dev`
 - 検証: `npm run test:all`
 
 ## ローカル開発
