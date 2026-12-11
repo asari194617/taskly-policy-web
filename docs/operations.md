@@ -12,13 +12,13 @@ R2 バケット `taskly-policy-web` は非公開です。Worker の `POLICY_ASSE
 
 正本は [taskly-policy](https://github.com/asari194617/taskly-policy) の GitHub Releases です。各tagが固定するコミットの `manifest.json` は文書順、状態、公開日、施行日、個別文書の改定情報と原文SHA-256を指定します。版固定ファイル `versions/<文書の版>/<slug>.md` は公開後に変更・削除しません。
 
-凍結中の `taskly-front/docs/features/policy.md` のReleaseとmanifestによる版管理を、R2静的配信に合わせて適用します。通常Releaseのうち施行済みで最も新しいものを現行版とし、pre-releaseを改正予定版として保持します。各tagをコミットSHAに解決してからmanifestと本文を取得するため、tagが後で動いても公開済みの保存版はR2上で固定されます。GitHubまたは検証が失敗した場合、直前の正常なR2データが表示されます。Next.jsのRoute HandlerとWebhookキャッシュ破棄は、静的配信のため使用しません。GitHubのReleaseイベントで公開を開始し、定期照合でイベント失敗を補います。
+ポリシーの公開はこのリポジトリの R2 静的配信で行います。通常Releaseのうち施行済みで最も新しいものを現行版とし、pre-releaseを改正予定版として保持します。各tagをコミットSHAに解決してからmanifestと本文を取得するため、tagが後で動いても公開済みの保存版はR2上で固定されます。GitHubまたは検証が失敗した場合、直前の正常なR2データが表示されます。Next.jsのRoute HandlerとWebhookキャッシュ破棄は、静的配信のため使用しません。GitHubのReleaseイベントで公開を開始し、定期照合でイベント失敗を補います。
 
-正本リポジトリの `Publish policy changes` はRelease公開イベントを起点に、このリポジトリの再利用可能な `Publish policy data` を呼び出します。定期照合と手動再実行もできます。`scripts/release-source.mjs` がGitHub Releases一覧、各tagの固定コミット、manifest、本文ハッシュと改定フラグを検証して表示用カタログを生成します。`scripts/prepare-data.mjs` は表示用Markdownのハッシュ `publishedSha256` を加えます。前回公開したカタログと比較して保存版の変更・削除を拒否します。版固定のMarkdownを先にR2へ置き、`data/catalog.json`を最後に公開します。公開後は現行版の本文ハッシュとカタログを公開URLから検証します。
+正本リポジトリの `Publish policy changes` はRelease公開イベントを起点に、このリポジトリの再利用可能な `Publish policy data` を呼び出します。定期照合と手動再実行には正本リポジトリの同じワークフローを使います。`scripts/release-source.mjs` がGitHub Releases一覧、各tagの固定コミット、manifest、本文ハッシュと改定フラグを検証して表示用カタログを生成します。`scripts/prepare-data.mjs` は表示用Markdownのハッシュ `publishedSha256` を加えます。前回公開したカタログと比較して保存版の変更・削除を拒否します。版固定のMarkdownを先にR2へ置き、`data/catalog.json`を最後に公開します。公開後は現行版の本文ハッシュとカタログを公開URLから検証します。
 
 `content/` は表示アプリのテスト用固定データです。本番の文書更新には使いません。アプリの `Deploy policies` は Next.js の静的ファイルと Worker だけを公開し、Markdown と `data/catalog.json` を上書きしません。
 
-利用規約・セキュリティポリシーの現行版とプライバシーポリシーの旧版 `2026-09-22.1` は、Taskly が同意記録に使用した保存版です。現在のプライバシーポリシーは `2026-09-23.1` です。同意を義務付ける版の変更は Taskly API、告知、同意画面の版を合わせてから `catalog.json` の現行版を切り替えます。継続性声明 `88536b5` には発効日を推測していません。
+[2026年11月16日版](https://policies.taskly.iy0306.com/?v=v2026-11-16.1)で利用規約・プライバシーポリシー・セキュリティポリシーを改定しました。現在の公開版は [公開カタログ](https://policies.taskly.iy0306.com/data/catalog.json) の `current` で確認でき、Taskly のアプリ内同意版は [Taskly の同意記録](https://github.com/asari194617/taskly/blob/main/docs/legal/README.md) に従います。同意を義務付ける版を変更するときは API、告知、画面の版をそろえます。継続性声明 `88536b5` の文書別施行日は未設定です。
 
 ## CI/CD と秘密情報
 
