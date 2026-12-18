@@ -34,6 +34,7 @@ function passedOnBoth(title) {
 }
 let observedRoutes = Number(passedOnBoth("home lists all four policies and excludes indexing"));
 observedRoutes += Number(passedOnBoth("unknown route is a real 404"));
+observedRoutes += Number(passedOnBoth("account data guide is accessible from the policy home"));
 for (const [slug, document] of Object.entries(catalog.documents)) {
   observedRoutes += Number(passedOnBoth(`current ${slug} route has a readable document and TOC`));
   for (const version of Object.keys(document.versions)) {
@@ -41,7 +42,7 @@ for (const [slug, document] of Object.entries(catalog.documents)) {
     observedRoutes += passed ? 2 : 0; // The same browser test requests both URLs.
   }
 }
-const declaredRoutes = 2 + 4 + editionCount * 2;
+const declaredRoutes = 3 + 4 + editionCount * 2;
 if (observedRoutes !== declaredRoutes) {
   throw new Error(
     `Observed public routes ${observedRoutes}/${declaredRoutes}; all declared routes must pass on both viewports`,

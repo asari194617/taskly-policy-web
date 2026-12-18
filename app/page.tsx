@@ -55,6 +55,26 @@ export default function Home() {
           )}
         </nav>
       )}
+      <section className="mt-10" aria-labelledby="related-information">
+        <Heading size="24" className="site-heading">
+          <HeadingTitle level="h2" id="related-information">
+            関連情報
+          </HeadingTitle>
+        </Heading>
+        <ul className="policy-index">
+          <li>
+            <Link href="/account-data/">
+              <span className="index-copy">
+                <strong>退会後のデータ取扱い</strong>
+                <span>退会、個人データの消去、開示等の請求方法</span>
+              </span>
+              <span className="index-arrow" aria-hidden="true">
+                →
+              </span>
+            </Link>
+          </li>
+        </ul>
+      </section>
     </main>
   );
 }

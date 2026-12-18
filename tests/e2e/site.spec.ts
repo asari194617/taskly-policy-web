@@ -19,6 +19,27 @@ test("home lists all four policies and excludes indexing", async ({ page }) => {
   await expect(page.locator("main h1")).toHaveCount(1);
 });
 
+test("account data guide is accessible from the policy home", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: /退会後のデータ取扱い/ }).click();
+  await expect(page).toHaveURL(/\/account-data\/$/);
+  await expect(page.getByRole("heading", { name: "退会後のデータ取扱い", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "保存と消去" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "開示・訂正・利用停止・消去の請求" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Account closure and data requests" }),
+  ).toBeVisible();
+  await expect(page.locator("section[lang=en]")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page
+    .getByRole("navigation", { name: "パンくずリスト" })
+    .getByRole("link", { name: "ポリシー一覧" })
+    .click();
+  await expect(page.getByRole("heading", { name: "Taskly の規約とポリシー" })).toBeVisible();
+});
+
 for (const slug of slugs) {
   test(`current ${slug} route has a readable document and TOC`, async ({ page, isMobile }) => {
     await page.goto(`/${slug}/`);
