@@ -18,7 +18,11 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname;
     const requestedVersions = url.searchParams.getAll("v");
-    if (requestedVersions.length && path !== "/" && !/^\/[a-z][a-z0-9-]*\/?$/.test(path)) {
+    const isAccountDataPage = path === "/account-data" || path === "/account-data/";
+    if (
+      requestedVersions.length &&
+      (isAccountDataPage || (path !== "/" && !/^\/[a-z][a-z0-9-]*\/?$/.test(path)))
+    ) {
       return new Response("Invalid version URL", { status: 400, headers: sharedHeaders });
     }
     const requestedKey = objectKey(path);
@@ -28,12 +32,12 @@ export default {
     try {
       let key = requestedKey;
       let currentAlias = false;
-      if (
-        (((path === "/" && requestedVersions.length > 0) ||
+      // The account data guide is a standalone HTML page outside the versioned catalog.
+      const versionedPath =
+        ((path === "/" && requestedVersions.length > 0) ||
           /^\/[a-z][a-z0-9-]*(?:$|\/|\.md$)/.test(path)) &&
-          !/^\/(data|viewer|_next)(?:\/|$)/.test(path)) ||
-        path === "/llms.txt"
-      ) {
+        !/^\/(data|viewer|_next)(?:\/|$)/.test(path);
+      if (!isAccountDataPage && (versionedPath || path === "/llms.txt")) {
         const catalogObject = await env.POLICY_ASSETS.get("data/catalog.json");
         if (!catalogObject)
           return new Response("Service Unavailable", { status: 503, headers: sharedHeaders });

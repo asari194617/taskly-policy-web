@@ -6,6 +6,8 @@ Next.js の `output: "export"` は共通画面 `/` と `/viewer/` を `out/` に
 
 `/<slug>/?v=<文書の版>` と `/<slug>/?v=<Release tag>` を受け付け、既存の版固定URL `/<slug>/<文書の版>/` へリダイレクトします。`/?v=<Release tag>` はそのReleaseの文書一覧へ移動します。未知の版は404、不正な値や重複した `v` は400です。Taskly の同意記録が参照する版固定URLは維持します。
 
+[退会後のデータ取扱い](https://policies.taskly.iy0306.com/account-data/) は利用者向けの手続き案内です。共通の表示アプリと一緒に静的 HTML として配信し、規約の公開版や同意版には含めません。更新時は `app/account-data/page.tsx` をレビューし、規約サイトのトップの関連情報と Taskly 本体の退会設定からアクセスできることを確認します。
+
 R2 バケット `taskly-policy-web` は非公開です。Worker の `POLICY_ASSETS` バインディングだけで読み取ります。HTML と Markdown に `X-Robots-Tag: noindex`、HTML に robots メタタグを付けます。Markdown と `llms.txt` は AI リーダー向けに公開します。ログイン、Cookie、アプリケーションサーバーはありません。
 
 ## 本文・版の公開

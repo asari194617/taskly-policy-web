@@ -83,6 +83,26 @@ describe("R2 Worker responses", () => {
     expect(await response.text()).toContain("Home");
   });
 
+  it("serves the account data guide independently of the version catalog", async () => {
+    const store = bucket({ "account-data/index.html": "<h1>退会後のデータ取扱い</h1>" });
+    const env = { POLICY_ASSETS: store };
+    for (const path of ["/account-data", "/account-data/"]) {
+      const response = await worker.fetch(
+        new Request(`https://policies.taskly.iy0306.com${path}`),
+        env,
+      );
+      expect(response.status).toBe(200);
+      expect(response.headers.get("X-Robots-Tag")).toBe("noindex");
+      expect(await response.text()).toContain("退会後のデータ取扱い");
+    }
+    expect(store.get).not.toHaveBeenCalledWith("data/catalog.json");
+    const version = await worker.fetch(
+      new Request("https://policies.taskly.iy0306.com/account-data/?v=v1"),
+      env,
+    );
+    expect(version.status).toBe(400);
+  });
+
   it("supports HEAD, real 404 and disallows writes", async () => {
     const store = bucket({
       "404.html": "missing",

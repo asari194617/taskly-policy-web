@@ -23,7 +23,14 @@ async function read(path, expectedStatus = 200) {
   throw new Error(`${path}: ${lastError}`);
 }
 
-await read("/");
+const home = await read("/");
+if (!(await home.text()).includes('href="/account-data/"')) {
+  throw new Error("Account data guide link missing from the policy home");
+}
+const accountData = await read("/account-data/");
+if (!(await accountData.text()).includes("退会後のデータ取扱い")) {
+  throw new Error("Account data guide missing");
+}
 await read("/llms.txt");
 const catalog = await (await read("/data/catalog.json")).json();
 if (catalog.schemaVersion !== 1) throw new Error("Unsupported published catalog");
