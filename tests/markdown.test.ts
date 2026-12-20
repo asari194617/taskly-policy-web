@@ -38,6 +38,13 @@ describe("policy Markdown presentation", () => {
     expect(result.html).toContain("Details");
   });
 
+  it("preserves automatic links for bare domains and email addresses", () => {
+    const result = renderPolicyMarkdown("# Policy\n\nexample.com and support@example.com");
+    expect(result.html).toContain('href="http://example.com"');
+    expect(result.html).toContain('rel="noopener noreferrer"');
+    expect(result.html).toContain('href="mailto:support@example.com"');
+  });
+
   it("marks external links and does not render unapproved images", () => {
     const result = renderPolicyMarkdown(
       "# Policy\n\n[Source](https://github.com/example/repo)\n\n![tracking](https://example.com/x.png)",
