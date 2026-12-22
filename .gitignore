@@ -15,3 +15,5 @@ pr.json
 !.env.example
 /public/data/
 /public/*/*.md
+
+/worker/public/
