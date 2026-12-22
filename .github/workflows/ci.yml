@@ -38,6 +38,9 @@ jobs:
       - run: npm run typecheck
       - run: npm run test:coverage
       - run: npm run build
+      - run: node scripts/prepare-worker-assets.mjs
+      - run: ../node_modules/.bin/cf deploy --dry-run --mode production
+        working-directory: worker
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
       - name: Verify measured coverage and public route checks

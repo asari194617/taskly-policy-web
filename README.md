@@ -3,7 +3,7 @@
 Taskly の各サービスに関する利用規約・プライバシーポリシー・セキュリティポリシー・継続性声明を公開する、Next.js 静的サイトです。適用範囲と施行日は各文書に示します。公開先は `https://policies.taskly.iy0306.com/` です。
 
 - 本文と版管理の出典: [taskly-policy](https://github.com/asari194617/taskly-policy)
-- 静的配信: Next.js の共通画面を R2 に置き、Worker が URL を解決します。規約本文と版一覧は R2 の別データとして公開します。
+- 静的配信: Next.js の共通画面を Workers Static Assets に置き、Worker が URL を解決します。規約本文と版一覧は R2 の別データとして公開します。
 - UI: デジタル庁デザインシステムの[公式トークンとReactコードスニペット](docs/design-system.md)
 - 各文書の改定履歴から、前の版との差分を表示できます。表示テーマは端末の設定に従います。
 - 開発: Node.js 26.15.1、`npm ci`、`npm run dev`

@@ -8,6 +8,7 @@
       "!**/.cloudflare",
       "!**/.wrangler",
       "!out",
+      "!worker/public",
       "!coverage",
       "!test-results",
       "!playwright-report",

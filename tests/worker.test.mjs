@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import worker from "../worker/index.mjs";
+import deliveryWorker from "../worker/index.mjs";
 import { cacheControl, contentType, objectKey, policyRoute } from "../worker/routing.mjs";
 
 const catalog = {
@@ -23,6 +23,22 @@ function bucket(objects = {}) {
     }),
   };
 }
+
+const worker = {
+  fetch(request, env) {
+    const UI_ASSETS = {
+      async fetch(assetRequest) {
+        const key = new URL(assetRequest.url).pathname.slice(1);
+        const object = await env.POLICY_ASSETS.get(key);
+        if (!object) return new Response(null, { status: 404 });
+        const headers = new Headers({ "Content-Type": contentType(key), ETag: object.httpEtag });
+        object.writeHttpMetadata(headers);
+        return new Response(assetRequest.method === "HEAD" ? null : object.body, { headers });
+      },
+    };
+    return deliveryWorker.fetch(request, { UI_ASSETS, ...env });
+  },
+};
 
 describe("R2 routing", () => {
   it("maps HTML routes and Markdown objects", () => {
@@ -71,6 +87,31 @@ describe("R2 routing", () => {
 });
 
 describe("R2 Worker responses", () => {
+  it("serves the UI from Static Assets and never replaces live policy data with build data", async () => {
+    const store = bucket({ "data/catalog.json": JSON.stringify(catalog), "terms/v1.md": "Live" });
+    const UI_ASSETS = {
+      fetch: vi.fn(async (request) => {
+        const path = new URL(request.url).pathname;
+        return new Response(path === "/viewer/index.html" ? "Static viewer" : null, {
+          status: path === "/viewer/index.html" ? 200 : 404,
+        });
+      }),
+    };
+    const env = { POLICY_ASSETS: store, UI_ASSETS };
+    const page = await deliveryWorker.fetch(
+      new Request("https://policies.taskly.iy0306.com/terms/"),
+      env,
+    );
+    expect(await page.text()).toBe("Static viewer");
+    expect(store.get).not.toHaveBeenCalledWith("viewer/index.html");
+    const data = await deliveryWorker.fetch(
+      new Request("https://policies.taskly.iy0306.com/terms/v1.md"),
+      env,
+    );
+    expect(await data.text()).toBe("Live");
+    expect(UI_ASSETS.fetch).toHaveBeenCalledTimes(1);
+  });
+
   it("serves HTML with noindex header and metadata", async () => {
     const store = bucket({ "index.html": "<h1>Home</h1>" });
     const response = await worker.fetch(new Request("https://policies.taskly.iy0306.com/"), {

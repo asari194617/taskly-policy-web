@@ -7,6 +7,7 @@ export default defineConfig({
     compatibilityDate: "2026-11-15",
     domains: ["policies.taskly.iy0306.com"],
     workersDev: false,
+    assets: { htmlHandling: "none", runWorkerFirst: ["/*", "!/_next/static/*"] },
     observability: {
       enabled: true,
       logs: { enabled: true, headSamplingRate: 1 },
@@ -14,6 +15,7 @@ export default defineConfig({
       redactQueryString: true,
     },
     env: {
+      UI_ASSETS: bindings.assets(),
       POLICY_ASSETS: bindings.r2({ name: "taskly-policy-web" }),
     },
   },

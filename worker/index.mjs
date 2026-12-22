@@ -92,6 +92,13 @@ export default {
           currentAlias = Boolean(route.currentAlias);
         }
       }
+      const isPolicyData = key.startsWith("data/") || key.endsWith(".md");
+      if (!isPolicyData) {
+        const response = await staticAsset(request, env, key);
+        if (response.status !== 404) return response;
+        // Older open pages can still request immutable chunks from R2.
+        if (!key.startsWith("_next/static/")) return notFound(request, env);
+      }
       const asset = await env.POLICY_ASSETS.get(key);
       if (asset) {
         const headers = new Headers(sharedHeaders);
@@ -119,11 +126,22 @@ function redirect(location) {
   });
 }
 
+async function staticAsset(request, env, key) {
+  const url = new URL(`/${key}`, request.url);
+  const response = await env.UI_ASSETS.fetch(new Request(url, request));
+  const headers = new Headers(response.headers);
+  for (const [name, value] of Object.entries(sharedHeaders)) headers.set(name, value);
+  headers.set("Cache-Control", cacheControl(key));
+  return new Response(response.body, { status: response.status, headers });
+}
+
 async function notFound(request, env) {
-  const fallback = await env.POLICY_ASSETS.get("404.html");
-  const headers = new Headers({ ...sharedHeaders, "Content-Type": "text/html; charset=utf-8" });
-  return new Response(request.method === "HEAD" ? null : (fallback?.body ?? "Not Found"), {
-    status: 404,
-    headers,
-  });
+  const fallback = await staticAsset(request, env, "404.html");
+  return new Response(
+    fallback.status === 200 ? fallback.body : request.method === "HEAD" ? null : "Not Found",
+    {
+      status: 404,
+      headers: { ...sharedHeaders, "Content-Type": "text/html; charset=utf-8" },
+    },
+  );
 }
