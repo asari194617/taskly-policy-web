@@ -8,6 +8,7 @@ await cp(source, destination, {
   recursive: true,
   filter(path) {
     const key = relative(source, path).split(sep).join("/");
+    if (key.startsWith(".well-known/agent-skills/")) return true;
     return key !== "data" && !key.startsWith("data/") && !key.endsWith(".md") && key !== "llms.txt";
   },
 });

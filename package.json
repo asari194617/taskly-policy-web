@@ -21,6 +21,7 @@
   },
   "dependencies": {
     "@digital-go-jp/design-tokens": "2.1.0",
+    "@modelcontextprotocol/server": "2.6.0",
     "diff": "9.0.0",
     "markdown-it": "15.2.1",
     "next": "16.5.3",
