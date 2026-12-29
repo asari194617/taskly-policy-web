@@ -1,5 +1,7 @@
 "use client";
 
+import Script from "next/script";
+
 import { Heading, HeadingTitle } from "../components/dads/Heading";
 import { Link } from "../components/dads/Link";
 import { policyList } from "../lib/catalog";
@@ -16,6 +18,7 @@ export default function Home() {
   const { catalog, error } = useCatalog();
   return (
     <main id="main" className="home-main">
+      <Script src="/agent-search.js" strategy="afterInteractive" />
       <Heading size="36" className="site-heading">
         <HeadingTitle level="h1">Taskly の規約とポリシー</HeadingTitle>
       </Heading>
