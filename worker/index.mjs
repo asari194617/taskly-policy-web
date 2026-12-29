@@ -1,3 +1,4 @@
+import { discovery, discoveryLink, wantsMarkdown } from "./discovery.mjs";
 import { cacheControl, contentType, objectKey, policyRoute } from "./routing.mjs";
 
 const sharedHeaders = {
@@ -30,6 +31,10 @@ export default {
       return new Response("Bad Request", { status: 400, headers: sharedHeaders });
 
     try {
+      if (!requestedVersions.length) {
+        const publicResponse = await discovery(request, url, env, sharedHeaders);
+        if (publicResponse) return publicResponse;
+      }
       let key = requestedKey;
       let currentAlias = false;
       // The account data guide is a standalone HTML page outside the versioned catalog.
@@ -90,12 +95,24 @@ export default {
         if (route?.key) {
           key = route.key;
           currentAlias = Boolean(route.currentAlias);
+          const [slug, revision, historyRevision] = path.split("/").filter(Boolean);
+          const edition =
+            revision === "history" ? historyRevision : (revision ?? catalog.current?.[slug]);
+          if (key === "viewer/index.html" && edition && wantsMarkdown(request)) {
+            key = `${slug}/${edition}.md`;
+            currentAlias = revision === undefined;
+          }
         }
       }
       const isPolicyData = key.startsWith("data/") || key.endsWith(".md");
       if (!isPolicyData) {
         const response = await staticAsset(request, env, key);
-        if (response.status !== 404) return response;
+        if (response.status !== 404) {
+          if (path === "/") response.headers.set("Link", discoveryLink);
+          if (path === "/" || key === "viewer/index.html")
+            response.headers.append("Vary", "Accept");
+          return response;
+        }
         // Older open pages can still request immutable chunks from R2.
         if (!key.startsWith("_next/static/")) return notFound(request, env);
       }
@@ -108,6 +125,7 @@ export default {
           "Cache-Control",
           currentAlias || key === "data/catalog.json" ? "no-store" : cacheControl(key),
         );
+        if (key.endsWith(".md") && !path.endsWith(".md")) headers.append("Vary", "Accept");
         headers.set("ETag", asset.httpEtag);
         return new Response(request.method === "HEAD" ? null : asset.body, { headers });
       }

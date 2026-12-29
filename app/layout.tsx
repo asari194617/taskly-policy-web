@@ -10,6 +10,13 @@ export const metadata: Metadata = {
   title: { default: "Taskly ポリシー", template: "%s | Taskly ポリシー" },
   description: "Tasklyのサービスに関する規約とポリシーの公開版・保存版。",
   robots: { index: false, follow: true },
+  other: {
+    "agent:endpoint": "https://policies.taskly.iy0306.com/.well-known/search?q={query}",
+    "agent:method": "GET",
+    "agent:instructions":
+      "Search the titles and descriptions of currently effective Taskly policies.",
+    "agent:documentation": "https://policies.taskly.iy0306.com/",
+  },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
