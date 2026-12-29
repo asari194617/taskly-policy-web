@@ -1,0 +1,12 @@
+{
+  "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+  "skills": [
+    {
+      "name": "taskly-policies",
+      "type": "skill-md",
+      "description": "Find and cite the currently effective Taskly policies and their published revisions.",
+      "url": "taskly-policies/SKILL.md",
+      "digest": "sha256:67c970661acfe37e92ed3857680fba3140d2ef126304548eb8363b72ba394b53"
+    }
+  ]
+}

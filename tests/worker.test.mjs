@@ -16,6 +16,7 @@ function bucket(objects = {}) {
       if (!(key in objects)) return null;
       return {
         body: objects[key],
+        text: async () => objects[key],
         json: async () => JSON.parse(objects[key]),
         httpEtag: '"etag"',
         writeHttpMetadata: (headers) => headers.set("Content-Language", "ja"),
@@ -350,5 +351,59 @@ describe("agent discovery", () => {
     );
     expect((await read(`/.well-known/search?q=${"x".repeat(201)}`)).status).toBe(400);
     expect(await (await read("/sitemap.xml", { method: "HEAD" })).text()).toBe("");
+  });
+});
+
+describe("read-only policy MCP", () => {
+  const origin = "https://policies.taskly.iy0306.com";
+  const POLICY_ASSETS = bucket({
+    "data/catalog.json": JSON.stringify(catalog),
+    "terms/v1.md": "# 利用規約\n\nCurrent text.",
+  });
+  function request(method, params, requestOrigin) {
+    const headers = {
+      "Content-Type": "application/json",
+      Accept: "application/json, text/event-stream",
+      "MCP-Protocol-Version": "2025-11-25",
+    };
+    if (requestOrigin) headers.Origin = requestOrigin;
+    return worker.fetch(
+      new Request(`${origin}/mcp`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+      }),
+      { POLICY_ASSETS },
+    );
+  }
+  async function result(response) {
+    expect(response.status).toBe(200);
+    const body = await response.text();
+    return JSON.parse(body.match(/^data: (.*)$/m)?.[1] ?? body).result;
+  }
+
+  it("serves the MCP card and reads only currently published revisions", async () => {
+    const card = await worker.fetch(new Request(`${origin}/mcp/server-card`), { POLICY_ASSETS });
+    expect((await card.json()).remotes[0].url).toBe(`${origin}/mcp`);
+    const listing = await result(await request("tools/list"));
+    expect(listing.tools.map(({ name }) => name)).toEqual([
+      "list_current_policies",
+      "read_current_policy",
+    ]);
+    const tools = await result(await request("tools/call", { name: "list_current_policies" }));
+    expect(tools.content[0].text).toContain("/terms/v1.md");
+    const document = await result(
+      await request("tools/call", { name: "read_current_policy", arguments: { slug: "terms" } }),
+    );
+    expect(document.content[0].text).toContain("# 利用規約\n\nCurrent text.");
+    const missing = await result(
+      await request("tools/call", { name: "read_current_policy", arguments: { slug: "other" } }),
+    );
+    expect(missing.isError).toBe(true);
+  });
+
+  it("rejects a browser request from an unrelated origin", async () => {
+    const response = await request("tools/list", {}, "https://example.net");
+    expect(response.status).toBe(403);
   });
 });

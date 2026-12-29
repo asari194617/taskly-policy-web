@@ -35,6 +35,20 @@ export async function discovery(request, url, env, headers) {
   const catalogURL = new URL(catalogPath, origin).href;
   const path = url.pathname;
   const open = { "Access-Control-Allow-Origin": "*" };
+  if (path === "/.well-known/agent-card.json") {
+    return Response.redirect("https://taskly.iy0306.com/.well-known/agent-card.json", 307);
+  }
+  if (path === "/mcp/server-card" || path === "/.well-known/mcp/server-card.json") {
+    const card = {
+      $schema: "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+      name: "com.iy0306.taskly/policies",
+      title: "Taskly Policies",
+      version: "1.0.0",
+      description: "Read the current published Taskly terms and policies.",
+      remotes: [{ type: "streamable-http", url: `${origin}/mcp` }],
+    };
+    return result(request, JSON.stringify(card), "application/mcp-server-card+json", headers, open);
+  }
   if (path === "/.well-known/api-catalog") {
     const linkset = [
       {
@@ -56,6 +70,16 @@ export async function discovery(request, url, env, headers) {
         representativeQueries: [
           "Find the current Taskly terms",
           "When did the privacy policy change?",
+        ],
+      },
+      {
+        identifier: "urn:air:policies.taskly.iy0306.com:policy-mcp",
+        type: "application/mcp-server-card+json",
+        url: `${origin}/mcp/server-card`,
+        displayName: "Taskly Policies MCP",
+        representativeQueries: [
+          "Read the current Taskly privacy policy",
+          "List the current Taskly policies",
         ],
       },
     ];

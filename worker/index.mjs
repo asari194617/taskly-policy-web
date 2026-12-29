@@ -1,4 +1,5 @@
 import { discovery, discoveryLink, wantsMarkdown } from "./discovery.mjs";
+import { policyMcp } from "./mcp.mjs";
 import { cacheControl, contentType, objectKey, policyRoute } from "./routing.mjs";
 
 const sharedHeaders = {
@@ -9,6 +10,7 @@ const sharedHeaders = {
 
 export default {
   async fetch(request, env) {
+    if (new URL(request.url).pathname === "/mcp") return policyMcp(request, env.POLICY_ASSETS);
     if (request.method !== "GET" && request.method !== "HEAD") {
       return new Response("Method Not Allowed", {
         status: 405,
@@ -104,7 +106,9 @@ export default {
           }
         }
       }
-      const isPolicyData = key.startsWith("data/") || key.endsWith(".md");
+      const isPolicyData =
+        key.startsWith("data/") ||
+        (key.endsWith(".md") && !key.startsWith(".well-known/agent-skills/"));
       if (!isPolicyData) {
         const response = await staticAsset(request, env, key);
         if (response.status !== 404) {
