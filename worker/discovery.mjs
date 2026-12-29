@@ -48,7 +48,7 @@ export async function discovery(request, url, env, headers) {
   if (path === "/.well-known/ai-catalog.json" || path === "/.well-known/ard.json") {
     const entries = [
       {
-        id: "urn:air:policies.taskly.iy0306.com:policy-catalog",
+        identifier: "urn:air:policies.taskly.iy0306.com:policy-catalog",
         type: "application/json",
         url: catalogURL,
         displayName: "Taskly policy catalog",

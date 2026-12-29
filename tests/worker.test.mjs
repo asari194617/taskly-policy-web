@@ -301,3 +301,54 @@ describe("R2 Worker responses", () => {
     expect(noDiff.status).toBe(404);
   });
 });
+
+describe("agent discovery", () => {
+  const origin = "https://policies.taskly.iy0306.com";
+  const store = bucket({
+    "data/catalog.json": JSON.stringify(catalog),
+    "index.html": "<h1>Taskly policies</h1>",
+    "viewer/index.html": "<h1>Policy viewer</h1>",
+    "terms/v1.md": "# 利用規約",
+  });
+  const read = (path, options) =>
+    worker.fetch(new Request(origin + path, options), { POLICY_ASSETS: store });
+
+  it("advertises both public catalogs and the current revision in the sitemap", async () => {
+    const html = await read("/");
+    expect(html.headers.get("Link")).toContain('rel="api-catalog"');
+    expect(html.headers.get("Vary")).toContain("Accept");
+    const api = await read("/.well-known/api-catalog");
+    expect(api.headers.get("Content-Type")).toBe("application/linkset+json");
+    expect((await api.json()).linkset[0].anchor).toBe(`${origin}/data/catalog.json`);
+    const ard = await read("/.well-known/ai-catalog.json");
+    expect(ard.headers.get("Access-Control-Allow-Origin")).toBe("*");
+    expect((await ard.json()).entries[0].url).toBe(`${origin}/data/catalog.json`);
+    expect(await (await read("/sitemap.xml")).text()).toContain(`${origin}/terms/`);
+  });
+
+  it("negotiates Markdown without replacing HTML requests or history listings", async () => {
+    const options = { headers: { Accept: "text/markdown" } };
+    const home = await read("/", options);
+    expect(await home.text()).toContain(`${origin}/terms/v1.md`);
+    expect(home.headers.get("X-Robots-Tag")).toContain("noindex");
+    const current = await read("/terms/", options);
+    expect(await current.text()).toBe("# 利用規約");
+    expect(current.headers.get("Vary")).toContain("Accept");
+    expect(await (await read("/terms/v1/", options)).text()).toBe("# 利用規約");
+    expect(await (await read("/terms/history/", options)).text()).toBe("<h1>Policy viewer</h1>");
+    expect(await (await read("/terms/", { headers: { Accept: "text/markdown;q=0" } })).text()).toBe(
+      "<h1>Policy viewer</h1>",
+    );
+  });
+
+  it("searches current policy titles and responds to HEAD without a body", async () => {
+    const matches = await read("/.well-known/search?q=terms");
+    expect(matches.headers.get("Accept-Query")).toBe("q");
+    expect(await matches.text()).toContain("利用規約");
+    expect(await (await read("/.well-known/search?q=unknown")).text()).toContain(
+      "該当する文書はありません",
+    );
+    expect((await read(`/.well-known/search?q=${"x".repeat(201)}`)).status).toBe(400);
+    expect(await (await read("/sitemap.xml", { method: "HEAD" })).text()).toBe("");
+  });
+});
