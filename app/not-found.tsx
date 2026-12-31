@@ -1,3 +1,9 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "ページが見つかりません",
+};
+
 export default function NotFound() {
   return (
     <main id="main" className="home-main">

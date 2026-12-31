@@ -40,6 +40,39 @@ test("account data guide is accessible from the policy home", async ({ page }) =
   await expect(page.getByRole("heading", { name: "Taskly の規約とポリシー" })).toBeVisible();
 });
 
+test("current privacy policy links to the account guide after its text", async ({ page }) => {
+  await page.goto("/privacy/");
+  const related = page.getByRole("region", { name: "関連情報" });
+  await expect(related).toBeVisible();
+  await expect(page.locator('.policy-content a[href="/account-data/"]')).toHaveCount(0);
+  await related.getByRole("link", { name: "退会後のデータ取扱い" }).click();
+  await expect(page).toHaveURL("/account-data/");
+  await expect(page.getByRole("heading", { name: "退会後のデータ取扱い", level: 1 })).toBeVisible();
+});
+
+test("account guide keeps all four section links when reflowed", async ({ page, isMobile }) => {
+  if (isMobile) await page.setViewportSize({ width: 320, height: 640 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/account-data/");
+  if (isMobile) {
+    const summary = page.locator(".mobile-toc summary");
+    await expect(summary).toBeVisible();
+    await summary.press("Enter");
+  }
+  const links = page.locator('main a[href^="#"]:visible');
+  await expect(links).toHaveCount(4);
+  for (const id of ["closure", "retention", "requests", "english"]) {
+    const link = page.locator(`a[href="#${id}"]:visible`);
+    const heading = page.locator(`h2#${id}`);
+    await expect(link).toHaveText(await heading.innerText());
+    if (id === "english") await expect(link).toHaveAttribute("lang", "en");
+    await link.press("Enter");
+    await expect(page).toHaveURL(`/account-data/#${id}`);
+    await expect(heading).toBeInViewport();
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
 for (const slug of slugs) {
   test(`current ${slug} route has a readable document and TOC`, async ({ page, isMobile }) => {
     await page.goto(`/${slug}/`);
@@ -72,6 +105,7 @@ for (const slug of slugs) {
       ).toBeVisible();
       await expect(page.getByText(`版 ${version}`)).toBeVisible();
       await expect(page).toHaveTitle(new RegExp(catalog.documents[slug].title));
+      await expect(page.getByRole("region", { name: "関連情報" })).toHaveCount(0);
       const markdown = await request.get(`/${slug}/${version}.md`);
       expect(markdown.status()).toBe(200);
       expect(markdown.headers()["content-type"]).toContain("text/markdown");
@@ -200,7 +234,10 @@ test("documents link to all releases containing that exact revision", async ({ p
 test("unknown route is a real 404", async ({ page }) => {
   const response = await page.goto("/does-not-exist/");
   expect(response?.status()).toBe(404);
+  await expect(page).toHaveTitle("ページが見つかりません | Taskly ポリシー");
   await expect(page.getByRole("heading", { name: "ページが見つかりません" })).toBeVisible();
+  await page.getByRole("link", { name: "ポリシー一覧に戻る" }).click();
+  await expect(page).toHaveURL("/");
 });
 
 test("small screen has no horizontal overflow", async ({ page, isMobile }) => {
