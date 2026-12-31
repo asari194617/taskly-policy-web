@@ -14,10 +14,17 @@ function releaseLabel(release: PolicyRelease, activeVersion: string | undefined)
 export default function Versions() {
   const { catalog, error } = useCatalog();
   const [selectedVersion, setSelectedVersion] = useState<string | null>(null);
+  const releases = catalog?.releases ?? [];
+  const selected = releases.find((release) => release.version === selectedVersion);
   useEffect(() => {
     const parts = window.location.pathname.split("/").filter(Boolean);
     setSelectedVersion(parts[1] ?? "");
   }, []);
+  useEffect(() => {
+    if (!catalog || selectedVersion === null) return;
+    const title = selected ? `版 ${selected.version} の文書一覧` : "版履歴";
+    document.title = `${title} | Taskly ポリシー`;
+  }, [catalog, selectedVersion, selected]);
 
   if (error) {
     return (
@@ -34,13 +41,11 @@ export default function Versions() {
     );
   }
 
-  const releases = catalog.releases ?? [];
   const activeVersion = [...releases]
     .reverse()
     .find(
       (release) => release.status === "current" && Date.parse(release.effectiveAt) <= Date.now(),
     )?.version;
-  const selected = releases.find((release) => release.version === selectedVersion);
   return (
     <main id="main" className="history-main">
       <nav className="breadcrumbs" aria-label="パンくずリスト">

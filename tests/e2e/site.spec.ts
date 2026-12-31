@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
-import { expect, test } from "@playwright/test";
+import { expect, type Locator, test } from "@playwright/test";
 
 const catalog = JSON.parse(readFileSync("content/catalog.json", "utf8")) as {
   current: Record<string, string>;
@@ -98,6 +98,39 @@ test("theme follows the operating system", async ({ page }) => {
   await expect(page.locator("img.brand-logo")).toBeVisible();
 });
 
+async function checkFocusContrast(target: Locator, text = target) {
+  await target.focus();
+  await expect(target).toBeFocused();
+  const color = await text.evaluate((node) => getComputedStyle(node).color);
+  const background = await target.evaluate((node) => getComputedStyle(node).backgroundColor);
+  function luminance(rgb: string) {
+    const channels = rgb.match(/^rgb\((\d+), (\d+), (\d+)\)$/);
+    if (!channels) throw new Error(`Expected opaque sRGB, got ${rgb}`);
+    const [red, green, blue] = channels.slice(1).map((channel) => {
+      const value = Number(channel) / 255;
+      return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+  }
+  const [dark, light] = [luminance(color), luminance(background)].sort((a, b) => a - b);
+  expect((light + 0.05) / (dark + 0.05), `${color} on ${background}`).toBeGreaterThanOrEqual(4.5);
+}
+
+for (const colorScheme of ["dark", "light"] as const) {
+  test(`focused controls have readable text in ${colorScheme} mode`, async ({ page, isMobile }) => {
+    await page.emulateMedia({ colorScheme });
+    await page.goto("/");
+    await page.keyboard.press("Tab");
+    await checkFocusContrast(page.locator(".skip-link"));
+    const link = page.getByRole("link", { name: /利用規約/ });
+    await checkFocusContrast(link, link.locator(".index-copy > span"));
+    await page.goto("/privacy/");
+    await checkFocusContrast(page.getByRole("link", { name: "現行版" }));
+    if (isMobile) await checkFocusContrast(page.locator(".mobile-toc summary"));
+    await checkFocusContrast(page.locator('.policy-content a[href^="mailto:"]').first());
+  });
+}
+
 test("history opens a diff against the previous version", async ({ page }) => {
   await page.goto("/privacy/");
   await page
@@ -130,10 +163,12 @@ test("version query redirects to the immutable document URL", async ({ page }) =
 
 test("Release history shows the current snapshot and its previous version", async ({ page }) => {
   await page.goto("/versions/");
+  await expect(page).toHaveTitle("版履歴 | Taskly ポリシー");
   await expect(page.getByRole("heading", { name: "版履歴", level: 1 })).toBeVisible();
   await expect(page.getByText("v2026-09-23.1-import")).toBeVisible();
   await expect(page.getByText("v2026-09-22.1-import")).toBeVisible();
   await page.getByRole("link", { name: "この版の文書を見る" }).first().click();
+  await expect(page).toHaveTitle("版 v2026-09-23.1-import の文書一覧 | Taskly ポリシー");
   await expect(page.getByRole("heading", { name: "版 v2026-09-23.1-import" })).toBeVisible();
   await expect(page.getByRole("link", { name: /プライバシーポリシー/ })).toHaveAttribute(
     "href",
@@ -144,9 +179,22 @@ test("Release history shows the current snapshot and its previous version", asyn
 test("Release query selects a frozen policy snapshot", async ({ page }) => {
   await page.goto("/?v=v2026-09-22.1-import");
   await expect(page).toHaveURL(/\/versions\/v2026-09-22\.1-import\/$/);
+  await expect(page).toHaveTitle("版 v2026-09-22.1-import の文書一覧 | Taskly ポリシー");
   await expect(page.getByRole("heading", { name: "版 v2026-09-22.1-import" })).toBeVisible();
   await page.goto("/privacy/?v=v2026-09-22.1-import");
   await expect(page).toHaveURL(/\/privacy\/2026-09-22\.1\/$/);
+});
+
+test("documents link to all releases containing that exact revision", async ({ page }) => {
+  await page.goto("/terms/");
+  const releases = page.getByRole("region", { name: "この文書を収録した公開版" });
+  await expect(releases.getByRole("link")).toHaveCount(2);
+  await releases.getByRole("link", { name: /v2026-09-23.1-import/ }).click();
+  await expect(page).toHaveURL("/versions/v2026-09-23.1-import/");
+  await page.goto("/privacy/2026-09-22.1/");
+  await expect(releases.getByRole("link")).toHaveCount(1);
+  await releases.getByRole("link", { name: /v2026-09-22.1-import/ }).click();
+  await expect(page).toHaveURL("/versions/v2026-09-22.1-import/");
 });
 
 test("unknown route is a real 404", async ({ page }) => {

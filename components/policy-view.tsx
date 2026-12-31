@@ -16,6 +16,7 @@ type Policy = {
   revisionDate?: string;
   markdownPath: string;
   source: string;
+  releaseVersions?: string[];
 };
 
 type HistoryEntry = {
@@ -99,6 +100,22 @@ export function PolicyView({
               ))}
             </ul>
           </section>
+          {policy.releaseVersions && policy.releaseVersions.length > 0 && (
+            <section className="document-tools" aria-labelledby="related-releases">
+              <Heading size="18" className="site-heading">
+                <HeadingTitle level="h2" id="related-releases">
+                  この文書を収録した公開版
+                </HeadingTitle>
+              </Heading>
+              <ul className="version-list">
+                {policy.releaseVersions.map((version) => (
+                  <li key={version}>
+                    <Link href={`/versions/${version}/`}>版 {version} の文書一覧</Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
         </article>
         <aside className="document-aside" aria-label="ページ内目次">
           <div className="aside-sticky">
