@@ -296,6 +296,12 @@ export default function Viewer() {
         revisionDate: edition.revisionDate,
         markdownPath: `/${slug}/${version}.md`,
         source: loaded.source,
+        releaseVersions: catalog.releases
+          ?.filter((release) =>
+            release.policies.some((entry) => entry.slug === slug && entry.revision === version),
+          )
+          .map((release) => release.version)
+          .reverse(),
       }}
       history={policyHistory(catalog, slug)}
       otherPolicies={policyList(catalog).filter((item) => item.slug !== slug)}

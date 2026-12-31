@@ -68,9 +68,6 @@ a:hover {
   a:not(.brand):visited {
     color: var(--accent);
   }
-  a:not(.brand):focus-visible {
-    color: var(--color-key-1000);
-  }
 }
 a:focus-visible,
 button:focus-visible {
@@ -406,6 +403,7 @@ button {
   padding: 0;
   list-style: none;
   font-size: 14px;
+  overflow-wrap: anywhere;
 }
 .version-list li {
   display: flex;
@@ -615,6 +613,15 @@ button {
     margin-top: 44px;
     font-size: 20px;
   }
+}
+
+a:not(.brand):focus-visible,
+.mobile-toc summary:focus-visible {
+  color: var(--color-key-1000);
+  background-color: var(--color-primitive-yellow-300);
+}
+.policy-index a:focus-visible :is(.index-number, .index-copy > span, .index-arrow) {
+  color: inherit;
 }
 
 @media (prefers-reduced-motion: reduce) {
