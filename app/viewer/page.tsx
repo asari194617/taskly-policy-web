@@ -305,6 +305,17 @@ export default function Viewer() {
       }}
       history={policyHistory(catalog, slug)}
       otherPolicies={policyList(catalog).filter((item) => item.slug !== slug)}
-    />
+    >
+      {slug === "privacy" && route.kind === "current" && (
+        <section className="document-tools" aria-labelledby="related-information">
+          <Heading size="18" className="site-heading">
+            <HeadingTitle level="h2" id="related-information">
+              関連情報
+            </HeadingTitle>
+          </Heading>
+          <Link href="/account-data/">退会後のデータ取扱い</Link>
+        </section>
+      )}
+    </PolicyView>
   );
 }

@@ -5,12 +5,19 @@ import {
   BreadcrumbList,
   Breadcrumbs,
 } from "../../components/dads/Breadcrumbs";
-import { Link } from "../../components/dads/Link";
+import { DocumentToc } from "../../components/document-toc";
 
 export const metadata: Metadata = {
   title: "退会後のデータ取扱い",
   description: "退会、個人データの消去、開示等の請求方法",
 };
+
+const headings = [
+  { id: "closure", text: "退会時に停止するもの", level: 2 },
+  { id: "retention", text: "保存と消去", level: 2 },
+  { id: "requests", text: "開示・訂正・利用停止・消去の請求", level: 2 },
+  { id: "english", text: "Account closure and data requests", level: 2, lang: "en" },
+];
 
 export default function AccountDataPage() {
   return (
@@ -29,6 +36,7 @@ export default function AccountDataPage() {
           <p>
             設定画面の「退会」はサービスの利用停止です。個人データの消去とは処理時期が異なります。
           </p>
+          <DocumentToc headings={headings} mobile />
           <section>
             <h2 id="closure">退会時に停止するもの</h2>
             <p>
@@ -87,22 +95,7 @@ export default function AccountDataPage() {
         <aside className="document-aside" aria-label="ページ内目次">
           <div className="aside-sticky">
             <h2>目次</h2>
-            <ol>
-              <li>
-                <Link href="#closure">退会時に停止するもの</Link>
-              </li>
-              <li>
-                <Link href="#retention">保存と消去</Link>
-              </li>
-              <li>
-                <Link href="#requests">開示・訂正・利用停止・消去の請求</Link>
-              </li>
-              <li>
-                <Link href="#english" lang="en">
-                  Account closure and data requests
-                </Link>
-              </li>
-            </ol>
+            <DocumentToc headings={headings} />
           </div>
         </aside>
       </div>

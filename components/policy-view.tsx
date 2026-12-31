@@ -1,10 +1,11 @@
+import type { ReactNode } from "react";
 import type { PolicySlug } from "../lib/catalog";
 import { renderPolicyMarkdown } from "../lib/markdown";
 import { BreadcrumbItem, BreadcrumbLink, BreadcrumbList, Breadcrumbs } from "./dads/Breadcrumbs";
 import { Button } from "./dads/Button";
-import { Disclosure, DisclosureSummary } from "./dads/Disclosure";
 import { Heading, HeadingTitle } from "./dads/Heading";
 import { Link } from "./dads/Link";
+import { DocumentToc } from "./document-toc";
 
 type Policy = {
   slug: PolicySlug;
@@ -30,10 +31,12 @@ export function PolicyView({
   policy,
   history,
   otherPolicies,
+  children,
 }: {
   policy: Policy;
   history: HistoryEntry[];
   otherPolicies: { slug: string; title: string; htmlPath: string }[];
+  children?: ReactNode;
 }) {
   const { html, headings } = renderPolicyMarkdown(policy.source, policy.revisionDate);
   return (
@@ -70,19 +73,11 @@ export function PolicyView({
               <a href={`/${policy.slug}/history/`}>改定履歴</a>
             </Button>
           </nav>
-          <Disclosure className="mobile-toc">
-            <DisclosureSummary>目次を開く</DisclosureSummary>
-            <ol>
-              {headings.map((heading) => (
-                <li key={heading.id} className={heading.level > 2 ? "toc-nested" : undefined}>
-                  <Link href={`#${heading.id}`}>{heading.text}</Link>
-                </li>
-              ))}
-            </ol>
-          </Disclosure>
+          <DocumentToc headings={headings} mobile />
           {/* The committed Markdown is hash verified and markdown-it disables embedded HTML. */}
           {/* biome-ignore lint/security/noDangerouslySetInnerHtml: The renderer escapes source HTML. */}
           <div className="policy-content" dangerouslySetInnerHTML={{ __html: html }} />
+          {children}
           <section className="document-tools" aria-label="改定履歴">
             <Heading size="18" className="site-heading">
               <HeadingTitle level="h2">改定履歴</HeadingTitle>
@@ -120,13 +115,7 @@ export function PolicyView({
         <aside className="document-aside" aria-label="ページ内目次">
           <div className="aside-sticky">
             <h2>目次</h2>
-            <ol>
-              {headings.map((heading) => (
-                <li key={heading.id} className={heading.level > 2 ? "toc-nested" : undefined}>
-                  <Link href={`#${heading.id}`}>{heading.text}</Link>
-                </li>
-              ))}
-            </ol>
+            <DocumentToc headings={headings} />
             <div className="other-policies">
               <h2>ほかの文書</h2>
               {otherPolicies
